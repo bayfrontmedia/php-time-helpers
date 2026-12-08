@@ -6,6 +6,7 @@ Helper class to provide useful time related functions.
 - [Author](#author)
 - [Requirements](#requirements)
 - [Installation](#installation)
+- [Tests](#tests)
 - [Usage](#usage)
 
 ## License
@@ -21,12 +22,21 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## Requirements
 
-* PHP `^8.0` (Tested up to `8.4`)
+- PHP `^8.0` (Tested up to `8.5`)
+- `ctype` PHP extension
 
 ## Installation
 
-```
+```shell
 composer require bayfrontmedia/php-time-helpers
+```
+
+## Tests
+
+```shell
+composer install
+composer test
+composer analyse
 ```
 
 ## Usage
@@ -70,6 +80,7 @@ composer require bayfrontmedia/php-time-helpers
 **Description:**
 
 Get estimated minutes necessary to read content, based on reading a given amount of words per minute (WPM).
+The minimum returned is `1`, unless `$wpm` is `0`, in which case `0` is returned.
 
 **Parameters:**
 
@@ -82,7 +93,7 @@ Get estimated minutes necessary to read content, based on reading a given amount
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 $content = 'This is a string of content.';
@@ -109,7 +120,7 @@ Returns datetime of a given timestamp, or current time (default).
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 echo Time::getDateTime();
@@ -134,7 +145,7 @@ Checks if a given year is a leap year, using current year by default.
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::isLeapYear()) {
@@ -150,7 +161,8 @@ if (Time::isLeapYear()) {
 
 Returns human time as an array.
 
-**NOTE:** Due to discrepancies between the length of certain months and years (ie: leap year), elapsed time calculations for these units of time are approximate (30 days per month, 365 days per year).
+**NOTE:** Due to discrepancies between the length of certain months and years (ie: leap year), 
+elapsed time calculations for these units of time are approximate (30 days per month, 365 days per year).
 
 **Parameters:**
 
@@ -159,7 +171,7 @@ Returns human time as an array.
 - `$limit = 'year'` (string): Limit of time duration to calculate
 - `$language = NULL` (array|null): Custom language to return
 
-Valid `$limit` values are:
+Valid `$limit` values are (any other value is treated as `second`):
 
 - `year`
 - `month`
@@ -169,9 +181,10 @@ Valid `$limit` values are:
 - `minute`
 - `second`
 
-Passing a `$language` array allows you to translate the words returned by this method. The array keys must match those of the default array, which is:
+Passing a `$language` array allows you to translate the words returned by this method. 
+The array must contain all the keys of the default array, otherwise the default array is used. The default array is:
 
-```
+```php
 $language = [
     'year' => 'year',
     'years' => 'years',
@@ -195,11 +208,11 @@ $language = [
 
 **Returns:**
 
-- (array)
+- (array): Values are floats, except `tense`, which is a string
 
-#### Example:
+**Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 $start = time();
@@ -223,7 +236,7 @@ For more information, see [humanArray](#humanarray).
 - `$time_start` (int): Timestamp of starting time
 - `$time_end` (int): Timestamp of ending time
 - `$limit = 'year'` (string): Limit of time duration to calculate
-- `$language = NULL` (array| null): Custom language to return
+- `$language = NULL` (array|null): Custom language to return
 
 **Returns:**
 
@@ -231,7 +244,7 @@ For more information, see [humanArray](#humanarray).
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 $start = time();
@@ -247,7 +260,9 @@ echo Time::human($start, $end);
 
 **Description:**
 
-Convert UTC datetime to ISO-8601 format.
+Convert datetime to ISO-8601 format in UTC.
+
+Strings without a timezone are interpreted using the default timezone. See [toTimezone](#totimezone).
 
 **Parameters:**
 
@@ -263,7 +278,11 @@ Convert UTC datetime to ISO-8601 format.
 
 **Description:**
 
-Convert UTC datetime to format using timezone.
+Convert datetime to format using timezone.
+
+Strings without a timezone are interpreted using the default timezone.
+Numeric strings which are not a valid date/time format are treated as timestamps.
+Strings which cannot be parsed are treated as timestamp `0`.
 
 See: [https://www.php.net/manual/en/timezones.php](https://www.php.net/manual/en/timezones.php)
 
@@ -276,6 +295,10 @@ See: [https://www.php.net/manual/en/timezones.php](https://www.php.net/manual/en
 **Returns:**
 
 - (string)
+
+**Throws:**
+
+- `Exception`: If `$timezone` is invalid
 
 <hr />
 
@@ -297,7 +320,7 @@ See: [https://www.php.net/manual/en/timezones.php](https://www.php.net/manual/en
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::isTimezone('America/New_York')) {
@@ -319,7 +342,7 @@ See: [https://www.php.net/manual/en/function.date.php](https://www.php.net/manua
 
 - `$date` (string)
 - `$format` (string): Any valid date/time format
-- `$strict = 'true'` (bool)
+- `$strict = true` (bool): Return `false` if the date has warnings, such as an invalid day of the month
 
 **Returns:**
 
@@ -327,7 +350,7 @@ See: [https://www.php.net/manual/en/function.date.php](https://www.php.net/manua
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 $date = '2020-07-18';
@@ -344,6 +367,7 @@ if (Time::isFormat($date, 'Y-m-d')) {
 **Description:**
 
 Checks if date/time is in the past.
+Returns `false` if the date/time cannot be parsed.
 
 See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/manual/en/datetime.formats.php)
 
@@ -357,7 +381,7 @@ See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/ma
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::inPast('last Tuesday')) {
@@ -372,6 +396,7 @@ if (Time::inPast('last Tuesday')) {
 **Description:**
 
 Checks if date/time is in the future.
+Returns `false` if the date/time cannot be parsed.
 
 See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/manual/en/datetime.formats.php)
 
@@ -385,7 +410,7 @@ See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/ma
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::inFuture('2050-12-31')) {
@@ -400,6 +425,7 @@ if (Time::inFuture('2050-12-31')) {
 **Description:**
 
 Checks if date/time is before a given date/time.
+Returns `false` if either date/time cannot be parsed.
 
 See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/manual/en/datetime.formats.php)
 
@@ -414,7 +440,7 @@ See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/ma
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::isBefore('today', '2050-12-31')) {
@@ -429,6 +455,7 @@ if (Time::isBefore('today', '2050-12-31')) {
 **Description:**
 
 Checks if date/time is after a given date/time.
+Returns `false` if either date/time cannot be parsed.
 
 See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/manual/en/datetime.formats.php)
 
@@ -443,7 +470,7 @@ See: [https://www.php.net/manual/en/datetime.formats.php](https://www.php.net/ma
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 if (Time::isAfter('today', '2050-12-31')) {
@@ -461,7 +488,7 @@ Return the amount of time (in seconds) the callback took to execute.
 
 **Parameters:**
 
-- `$callable` (callback)
+- `$callback` (callable)
 - `$times = 1` (int): Number of times to iterate the callback
 - `$decimals = 5` (int): Number of decimal places to round to
 
@@ -471,7 +498,7 @@ Return the amount of time (in seconds) the callback took to execute.
 
 **Example:**
 
-```
+```php
 use Bayfront\TimeHelpers\Time;
 
 $elapsed = Time::stopwatch(function() {
@@ -488,6 +515,7 @@ $elapsed = Time::stopwatch(function() {
 **Description:**
 
 Is date a weekday?
+Returns `false` if the date cannot be parsed.
 
 **Parameters:**
 
@@ -504,6 +532,7 @@ Is date a weekday?
 **Description:**
 
 Is date a weekend?
+Returns `false` if the date cannot be parsed.
 
 **Parameters:**
 
@@ -521,9 +550,11 @@ Is date a weekend?
 
 Get random date between two dates.
 
+Dates which cannot be parsed are treated as timestamp `0`. Not cryptographically secure.
+
 **Parameters:**
 
-- `$start_date = '1900-01-01` (string): Any valid date/time format
+- `$start_date = '1900-01-01'` (string): Any valid date/time format
 - `$end_date = null` (string|null): Any valid date/time format. If `null`, the current date will be used
 - `$format = 'Y-m-d H:i:s'` (string): Date format to be returned
 
@@ -539,6 +570,8 @@ Get random date between two dates.
 
 Get date of the previous occurring Monday from a given date.
 
+If the given date is not returned as-is, the time is reset to `00:00:00`.
+
 **Parameters:**
 
 - `$date` (string): Any valid date/time format
@@ -548,6 +581,10 @@ Get date of the previous occurring Monday from a given date.
 **Returns:**
 
 - (string)
+
+**Throws:**
+
+- `Exception`: If `$date` is invalid
 
 <hr />
 
@@ -557,6 +594,8 @@ Get date of the previous occurring Monday from a given date.
 
 Get date of the previous occurring Tuesday from a given date.
 
+If the given date is not returned as-is, the time is reset to `00:00:00`.
+
 **Parameters:**
 
 - `$date` (string): Any valid date/time format
@@ -567,6 +606,10 @@ Get date of the previous occurring Tuesday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### lastWednesday
@@ -574,6 +617,8 @@ Get date of the previous occurring Tuesday from a given date.
 **Description:**
 
 Get date of the previous occurring Wednesday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -585,6 +630,10 @@ Get date of the previous occurring Wednesday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### lastThursday
@@ -592,6 +641,8 @@ Get date of the previous occurring Wednesday from a given date.
 **Description:**
 
 Get date of the previous occurring Thursday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -603,6 +654,10 @@ Get date of the previous occurring Thursday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### lastFriday
@@ -610,6 +665,8 @@ Get date of the previous occurring Thursday from a given date.
 **Description:**
 
 Get date of the previous occurring Friday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -621,6 +678,10 @@ Get date of the previous occurring Friday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### lastSaturday
@@ -628,6 +689,8 @@ Get date of the previous occurring Friday from a given date.
 **Description:**
 
 Get date of the previous occurring Saturday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -639,6 +702,10 @@ Get date of the previous occurring Saturday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### lastSunday
@@ -646,6 +713,8 @@ Get date of the previous occurring Saturday from a given date.
 **Description:**
 
 Get date of the previous occurring Sunday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -657,6 +726,10 @@ Get date of the previous occurring Sunday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextMonday
@@ -664,6 +737,8 @@ Get date of the previous occurring Sunday from a given date.
 **Description:**
 
 Get date of the next occurring Monday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -675,6 +750,10 @@ Get date of the next occurring Monday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextTuesday
@@ -682,6 +761,8 @@ Get date of the next occurring Monday from a given date.
 **Description:**
 
 Get date of the next occurring Tuesday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -693,6 +774,10 @@ Get date of the next occurring Tuesday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextWednesday
@@ -700,6 +785,8 @@ Get date of the next occurring Tuesday from a given date.
 **Description:**
 
 Get date of the next occurring Wednesday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -711,6 +798,10 @@ Get date of the next occurring Wednesday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextThursday
@@ -718,6 +809,8 @@ Get date of the next occurring Wednesday from a given date.
 **Description:**
 
 Get date of the next occurring Thursday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -729,6 +822,10 @@ Get date of the next occurring Thursday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextFriday
@@ -736,6 +833,8 @@ Get date of the next occurring Thursday from a given date.
 **Description:**
 
 Get date of the next occurring Friday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -747,6 +846,10 @@ Get date of the next occurring Friday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextSaturday
@@ -754,6 +857,8 @@ Get date of the next occurring Friday from a given date.
 **Description:**
 
 Get date of the next occurring Saturday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -765,6 +870,10 @@ Get date of the next occurring Saturday from a given date.
 
 - (string)
 
+**Throws:**
+
+- `Exception`: If `$date` is invalid
+
 <hr />
 
 ### nextSunday
@@ -772,6 +881,8 @@ Get date of the next occurring Saturday from a given date.
 **Description:**
 
 Get date of the next occurring Sunday from a given date.
+
+If the given date is not returned as-is, the time is reset to `00:00:00`.
 
 **Parameters:**
 
@@ -782,3 +893,7 @@ Get date of the next occurring Sunday from a given date.
 **Returns:**
 
 - (string)
+
+**Throws:**
+
+- `Exception`: If `$date` is invalid

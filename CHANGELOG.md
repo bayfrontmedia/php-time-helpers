@@ -12,6 +12,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities
 
+## [2.4.0] - 2026.12.08
+
+### Added
+
+- Added PHPUnit tests, PHPStan analysis and a GitHub Actions workflow.
+- Tested up to PHP v8.5.
+
+### Changed
+
+- Requires the `ctype` PHP extension.
+- `toTimezone` and `toIso8601` treat numeric strings which are not a valid date/time format as timestamps.
+- `isTimezone` caches the list of timezone identifiers.
+- `stopwatch` uses the monotonic `hrtime` clock.
+- Documented that strings without a timezone are interpreted using the default timezone.
+- Documented that the `last*` and `next*` methods reset the time to `00:00:00` when the given date is not returned as-is.
+- Documented thrown exceptions.
+
+### Fixed
+
+- `getReadTime` returns `0` when `$wpm` is `0`, instead of throwing a `DivisionByZeroError`.
+- `inPast`, `inFuture`, `isBefore`, `isAfter`, `isWeekday` and `isWeekend` return `false` when a date/time cannot be parsed.
+
+### Removed
+
+- Removed dependency on `bayfrontmedia/php-array-helpers`.
+
 ## [2.3.0] - 2025.11.06
 
 ### Added
